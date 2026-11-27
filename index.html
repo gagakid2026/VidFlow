@@ -4,68 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f0f0f">
-  <title>VidFlow — Discover videos</title>
+  <title>VidFlow — Videos and Games</title>
   <style>
     :root{color-scheme:dark;--bg:#0f0f0f;--surface:#181818;--surface-hover:#292929;--border:#303030;--text:#f1f1f1;--muted:#aaa;--accent:#f03;--focus:#3ea6ff}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif;min-height:100vh}
-    button,input{font:inherit}
-    button{color:inherit;cursor:pointer}
-    button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-    .topbar{height:64px;display:flex;align-items:center;gap:24px;padding:0 24px;position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(--border)}
-    .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-size:21px;font-weight:700;white-space:nowrap}
-    .logo{width:34px;height:24px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
-    .logo:after{content:"";margin-left:3px;border-left:10px solid white;border-top:6px solid transparent;border-bottom:6px solid transparent}
-    .search-form{display:flex;width:min(650px,70%);margin:0 auto}
-    .search-form input{flex:1;min-width:0;background:#121212;color:white;border:1px solid #444;border-radius:24px 0 0 24px;padding:11px 17px;font-size:16px}
-    .search-form button{width:66px;background:#282828;border:1px solid #444;border-left:0;border-radius:0 24px 24px 0;font-size:20px}
-    .search-form button:hover,.secondary:hover{background:#383838}
-    .layout{display:flex;min-height:calc(100vh - 64px)}
-    .sidebar{width:210px;flex:none;padding:18px 12px;border-right:1px solid #242424}
-    .side-item{padding:14px 12px;border-radius:10px;color:#ddd}
-    .side-item.active,.side-item:hover{background:var(--surface-hover)}
-    .main{width:100%;min-width:0;padding:24px clamp(16px,3vw,42px) 48px}
-    .chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;margin:0 0 14px;scrollbar-width:thin}
-    .chip{flex:none;border:0;border-radius:8px;background:#272727;color:#eee;padding:9px 15px;white-space:nowrap}
-    .chip:hover{background:#383838}
-    .chip.active{background:#f1f1f1;color:#111}
-    .key-panel{max-width:760px;padding:16px;background:#181818;border:1px solid #2b2b2b;border-radius:12px;margin:4px 0 14px}
-    .key-title{margin:0 0 10px;font-size:14px}
-    .key-row{display:flex;gap:9px}
-    .key-row input{flex:1;min-width:0;background:#101010;color:white;border:1px solid #555;border-radius:8px;padding:11px 12px}
-    .primary,.secondary,.back{border:0;border-radius:8px;padding:10px 15px}
-    .primary{background:#f1f1f1;color:#111;font-weight:700}
-    .primary:hover{background:#d6d6d6}
-    .primary:disabled{opacity:.6;cursor:wait}
-    .secondary,.back{background:#303030;color:#fff}
-    .key-note,.status{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0 0}
-    .status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:8px}
-    .status:empty{display:none}
-    .status.error{background:#3a1717;color:#ffb4b4;border:1px solid #703333}
-    .status.success{background:#15311f;color:#b9f6ca;border:1px solid #285a38}
-    .status.info{background:#172536;color:#c5ddff;border:1px solid #304a69}
-    .section-heading{font-size:20px;margin:22px 0 18px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:28px 17px}
-    .video-card{min-width:0;cursor:pointer}
-    .thumbnail{position:relative;aspect-ratio:16/9;background:#252525;border-radius:12px;overflow:hidden}
-    .thumbnail img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
-    .video-card:hover .thumbnail img{transform:scale(1.035)}
-    .video-info{display:flex;gap:12px;padding-top:12px}
-    .channel-avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#383838;color:#ddd;font-weight:700}
-    .video-title{font-size:15px;line-height:1.4;font-weight:700;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .channel-name{font-size:13px;line-height:1.5;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
-    .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:56px 16px;border:1px dashed #363636;border-radius:12px;line-height:1.6}
-    .player{display:none;max-width:1100px}
-    .player.show{display:block}
-    .back{margin:0 0 16px}
-    .back:hover{background:#444}
-    .screen{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
-    .screen iframe{width:100%;height:100%;border:0}
-    .playing-title{font-size:20px;line-height:1.4;margin:15px 0 6px}
-    .playing-channel{color:var(--muted);margin:0}
-    .hidden{display:none!important}
-    @media(max-width:700px){.topbar{height:auto;min-height:60px;padding:10px 14px;gap:12px;flex-wrap:wrap}.brand{font-size:18px}.logo{width:30px;height:22px}.search-form{order:2;width:100%;max-width:none}.layout{min-height:calc(100vh - 110px)}.sidebar{width:64px;padding:12px 5px}.side-item{font-size:11px;text-align:center;padding:13px 3px;overflow:hidden}.main{padding:16px 12px 36px}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px 11px}.key-panel{padding:13px}.section-heading{font-size:18px}}
-    @media(max-width:420px){.key-row{flex-wrap:wrap}.key-row input{flex-basis:100%}.key-row button{width:100%}.grid{grid-template-columns:1fr}.video-title{font-size:14px}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif;min-height:100vh}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    .topbar{height:64px;display:flex;align-items:center;gap:24px;padding:0 24px;position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(--border)}.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-size:21px;font-weight:700;white-space:nowrap}.logo{width:34px;height:24px;border-radius:8px;background:var(--accent);display:grid;place-items:center}.logo:after{content:"";margin-left:3px;border-left:10px solid white;border-top:6px solid transparent;border-bottom:6px solid transparent}
+    .search-form{display:flex;width:min(650px,70%);margin:0 auto}.search-form input,.game-search input{flex:1;min-width:0;background:#121212;color:white;border:1px solid #444;padding:11px 17px;font-size:16px}.search-form input{border-radius:24px 0 0 24px}.search-form button{width:66px;background:#282828;border:1px solid #444;border-left:0;border-radius:0 24px 24px 0;font-size:20px}.search-form button:hover,.secondary:hover{background:#383838}
+    .layout{display:flex;min-height:calc(100vh - 64px)}.sidebar{width:210px;flex:none;padding:18px 12px;border-right:1px solid #242424}.side-item{display:block;width:100%;border:0;text-align:left;background:transparent;padding:14px 12px;border-radius:10px;color:#ddd}.side-item.active,.side-item:hover{background:var(--surface-hover)}.main{width:100%;min-width:0;padding:24px clamp(16px,3vw,42px) 48px}
+    .chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;margin:0 0 14px;scrollbar-width:thin}.chip{flex:none;border:0;border-radius:8px;background:#272727;color:#eee;padding:9px 15px;white-space:nowrap}.chip:hover{background:#383838}.chip.active{background:#f1f1f1;color:#111}
+    .key-panel{max-width:760px;padding:16px;background:#181818;border:1px solid #2b2b2b;border-radius:12px;margin:4px 0 14px}.key-title{margin:0 0 10px;font-size:14px}.key-row{display:flex;gap:9px}.key-row input{flex:1;min-width:0;background:#101010;color:white;border:1px solid #555;border-radius:8px;padding:11px 12px}.primary,.secondary,.back,.open-game,.fullscreen{border:0;border-radius:8px;padding:10px 15px}.primary{background:#f1f1f1;color:#111;font-weight:700}.primary:hover{background:#d6d6d6}.primary:disabled{opacity:.6;cursor:wait}.secondary,.back,.fullscreen{background:#303030;color:#fff}.key-note,.status{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0 0}.status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:8px}.status:empty{display:none}.status.error{background:#3a1717;color:#ffb4b4;border:1px solid #703333}.status.success{background:#15311f;color:#b9f6ca;border:1px solid #285a38}.status.info{background:#172536;color:#c5ddff;border:1px solid #304a69}
+    .section-heading{font-size:20px;margin:22px 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:28px 17px}.video-card,.game-card{min-width:0;cursor:pointer}.thumbnail{position:relative;aspect-ratio:16/9;background:#252525;border-radius:12px;overflow:hidden}.thumbnail img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}.video-card:hover .thumbnail img,.game-card:hover .game-art img{transform:scale(1.035)}.video-info{display:flex;gap:12px;padding-top:12px}.channel-avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#383838;color:#ddd;font-weight:700}.video-title{font-size:15px;line-height:1.4;font-weight:700;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.channel-name{font-size:13px;line-height:1.5;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:56px 16px;border:1px dashed #363636;border-radius:12px;line-height:1.6}
+    .player{display:none;max-width:1100px}.player.show{display:block}.back{margin:0 0 16px}.back:hover,.fullscreen:hover{background:#444}.screen{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.screen iframe{width:100%;height:100%;border:0}.playing-title{font-size:20px;line-height:1.4;margin:15px 0 6px}.playing-channel{color:var(--muted);margin:0}
+    .games-view{display:none}.games-view.show{display:block}.game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0 20px}.game-toolbar .section-heading{margin:10px 0}.game-search{display:flex;width:min(370px,100%)}.game-search input{border-radius:9px 0 0 9px}.game-search button{border:1px solid #444;background:#282828;border-left:0;border-radius:0 9px 9px 0;padding:0 17px}.game-art{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#222,#444);isolation:isolate}.game-art:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.8));z-index:1}.game-art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}.game-art .game-mark{position:absolute;z-index:2;left:17px;bottom:14px;color:#fff;font-size:clamp(22px,3vw,35px);font-weight:900;letter-spacing:-1px;text-shadow:0 2px 8px #000}.game-info{padding:11px 2px}.game-name{font-size:16px;font-weight:700;margin:0}.game-subtitle{margin:6px 0 0;color:var(--muted);font-size:13px}.game-player{display:none;max-width:1300px}.game-player.show{display:block}.game-player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.game-player-head h1{font-size:21px;margin:0}.game-actions{display:flex;gap:9px;flex-wrap:wrap}.open-game{background:#f1f1f1;color:#111;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}.open-game:hover{background:#d6d6d6}.game-frame-wrap{position:relative;width:100%;height:min(75vh,800px);min-height:420px;background:#050505;border:1px solid #303030;border-radius:12px;overflow:hidden}.game-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#050505}.embed-note{margin:12px 0 0;color:#ddd;background:#29220f;border:1px solid #66521f;border-radius:9px;padding:12px 14px;line-height:1.5}.embed-note a{color:#8ecbff;font-weight:700}.hidden{display:none!important}
+    @media(max-width:700px){.topbar{height:auto;min-height:60px;padding:10px 14px;gap:12px;flex-wrap:wrap}.brand{font-size:18px}.logo{width:30px;height:22px}.search-form{order:2;width:100%;max-width:none}.layout{min-height:calc(100vh - 110px)}.sidebar{width:76px;padding:12px 5px}.side-item{font-size:11px;text-align:center;padding:13px 3px;overflow:hidden}.main{padding:16px 12px 36px}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px 11px}.key-panel{padding:13px}.section-heading{font-size:18px}.game-toolbar{align-items:stretch;flex-direction:column}.game-search{width:100%}.game-player-head{align-items:flex-start;flex-direction:column}.game-frame-wrap{height:65vh;min-height:350px}}
+    @media(max-width:420px){.key-row{flex-wrap:wrap}.key-row input{flex-basis:100%}.key-row button{width:100%}.grid{grid-template-columns:1fr}.video-title{font-size:14px}.game-frame-wrap{height:58vh;min-height:300px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -74,48 +26,71 @@
     <div class="brand" aria-label="VidFlow home"><span class="logo" aria-hidden="true"></span><span>VidFlow</span></div>
     <form class="search-form" id="searchForm" role="search">
       <input id="query" type="search" placeholder="Search videos" aria-label="Search videos" autocomplete="off">
-      <button type="submit" aria-label="Search">⌕</button>
+      <button type="submit" aria-label="Search videos">⌕</button>
     </form>
   </header>
   <div class="layout">
     <aside class="sidebar" aria-label="Main navigation">
-      <div class="side-item active">⌂ &nbsp; Home</div>
+      <button class="side-item active" id="homeTab" type="button" aria-current="page">⌂ &nbsp; Home</button>
+      <button class="side-item" id="gamesTab" type="button">🎮 &nbsp; Games</button>
       <div class="side-item">▣ &nbsp; Shorts</div>
       <div class="side-item">▤ &nbsp; Subscriptions</div>
       <hr>
       <div class="side-item">◷ &nbsp; History</div>
     </aside>
     <main class="main">
-      <nav class="chips" aria-label="Video categories">
-        <button class="chip active" type="button" data-category="all" aria-pressed="true">All</button>
-        <button class="chip" type="button" data-category="gaming" aria-pressed="false">Gaming</button>
-        <button class="chip" type="button" data-category="music" aria-pressed="false">Music</button>
-        <button class="chip" type="button" data-category="live" aria-pressed="false">Live</button>
-        <button class="chip" type="button" data-category="science" aria-pressed="false">Science</button>
-      </nav>
+      <div id="videoView">
+        <nav class="chips" aria-label="Video categories">
+          <button class="chip active" type="button" data-category="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-category="gaming" aria-pressed="false">Gaming</button>
+          <button class="chip" type="button" data-category="music" aria-pressed="false">Music</button>
+          <button class="chip" type="button" data-category="live" aria-pressed="false">Live</button>
+          <button class="chip" type="button" data-category="science" aria-pressed="false">Science</button>
+        </nav>
+        <section class="key-panel" aria-labelledby="keyTitle">
+          <h2 class="key-title" id="keyTitle">Connect YouTube</h2>
+          <div class="key-row">
+            <input id="apiKeyInput" type="password" placeholder="Paste your YouTube Data API key" aria-label="YouTube Data API key" autocomplete="off" spellcheck="false">
+            <button class="primary" id="useKeyButton" type="button">Use Key</button>
+            <button class="secondary" id="clearKeyButton" type="button">Clear Key</button>
+          </div>
+          <p class="key-note">Your key is kept in this page's memory only and is never saved or included in the page. For a public site, restrict the key to your website and the YouTube Data API in Google Cloud Console.</p>
+        </section>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <section id="resultsSection" aria-live="polite">
+          <h1 class="section-heading" id="heading">Discover videos</h1>
+          <div class="grid" id="results"><div class="empty">Add your YouTube API key, then search for a video or choose a category.</div></div>
+        </section>
+        <section class="player" id="player" aria-label="Video player">
+          <button class="back" id="backButton" type="button">← Back to Results</button>
+          <div class="screen" id="screen"></div>
+          <h2 class="playing-title" id="playingTitle"></h2>
+          <p class="playing-channel" id="playingChannel"></p>
+        </section>
+      </div>
 
-      <section class="key-panel" aria-labelledby="keyTitle">
-        <h2 class="key-title" id="keyTitle">Connect YouTube</h2>
-        <div class="key-row">
-          <input id="apiKeyInput" type="password" placeholder="Paste your YouTube Data API key" aria-label="YouTube Data API key" autocomplete="off" spellcheck="false">
-          <button class="primary" id="useKeyButton" type="button">Use Key</button>
-          <button class="secondary" id="clearKeyButton" type="button">Clear Key</button>
+      <section class="games-view" id="gamesView" aria-labelledby="gamesHeading">
+        <div class="game-toolbar">
+          <h1 class="section-heading" id="gamesHeading">Games</h1>
+          <form class="game-search" id="gameSearchForm" role="search">
+            <input id="gameQuery" type="search" placeholder="Search games" aria-label="Search game library" autocomplete="off">
+            <button type="submit" aria-label="Search games">⌕</button>
+          </form>
         </div>
-        <p class="key-note">Your key is kept in this page's memory only and is never saved or included in the page. For a public site, restrict the key to your website and the YouTube Data API in Google Cloud Console.</p>
+        <div class="grid" id="gameGrid"></div>
       </section>
-      <div class="status" id="status" role="status" aria-live="polite"></div>
 
-      <section id="resultsSection" aria-live="polite">
-        <h1 class="section-heading" id="heading">Discover videos</h1>
-        <div class="grid" id="results">
-          <div class="empty">Add your YouTube API key, then search for a video or choose a category.</div>
+      <section class="game-player" id="gamePlayer" aria-label="Game player">
+        <div class="game-player-head">
+          <h1 id="gameTitle">Game</h1>
+          <div class="game-actions">
+            <button class="back" id="backToGames" type="button">← Back to Games</button>
+            <button class="fullscreen" id="fullscreenButton" type="button">⛶ Fullscreen</button>
+            <a class="open-game" id="openGame" href="https://taming.io/" target="_blank" rel="noopener noreferrer">Open Game ↗</a>
+          </div>
         </div>
-      </section>
-      <section class="player" id="player" aria-label="Video player">
-        <button class="back" id="backButton" type="button">← Back to Results</button>
-        <div class="screen" id="screen"></div>
-        <h2 class="playing-title" id="playingTitle"></h2>
-        <p class="playing-channel" id="playingChannel"></p>
+        <div class="game-frame-wrap" id="gameFrameWrap"></div>
+        <p class="embed-note" id="embedNote">Some game websites block being displayed inside other sites. If the game area is blank or shows an error, it cannot be embedded here; select <strong>Open Game</strong> to play on the official website. This fallback link is always available.</p>
       </section>
     </main>
   </div>
@@ -124,24 +99,28 @@
     'use strict';
     const API_BASE = 'https://www.googleapis.com/youtube/v3';
     const elements = {
-      form: document.getElementById('searchForm'),
-      query: document.getElementById('query'),
-      keyInput: document.getElementById('apiKeyInput'),
-      useKey: document.getElementById('useKeyButton'),
-      clearKey: document.getElementById('clearKeyButton'),
-      status: document.getElementById('status'),
-      heading: document.getElementById('heading'),
-      results: document.getElementById('results'),
-      resultsSection: document.getElementById('resultsSection'),
-      player: document.getElementById('player'),
-      screen: document.getElementById('screen'),
-      playingTitle: document.getElementById('playingTitle'),
-      playingChannel: document.getElementById('playingChannel'),
-      back: document.getElementById('backButton')
+      form: document.getElementById('searchForm'), query: document.getElementById('query'),
+      keyInput: document.getElementById('apiKeyInput'), useKey: document.getElementById('useKeyButton'), clearKey: document.getElementById('clearKeyButton'),
+      status: document.getElementById('status'), heading: document.getElementById('heading'), results: document.getElementById('results'),
+      resultsSection: document.getElementById('resultsSection'), player: document.getElementById('player'), screen: document.getElementById('screen'),
+      playingTitle: document.getElementById('playingTitle'), playingChannel: document.getElementById('playingChannel'), back: document.getElementById('backButton'),
+      videoView: document.getElementById('videoView'), gamesView: document.getElementById('gamesView'), gameGrid: document.getElementById('gameGrid'),
+      gameSearchForm: document.getElementById('gameSearchForm'), gameQuery: document.getElementById('gameQuery'), gamePlayer: document.getElementById('gamePlayer'),
+      gameTitle: document.getElementById('gameTitle'), gameFrameWrap: document.getElementById('gameFrameWrap'), openGame: document.getElementById('openGame'),
+      fullscreen: document.getElementById('fullscreenButton')
     };
+    const games = [
+      {name:'Taming.io', url:'https://taming.io/', description:'Survive, build, and tame companions.', image:'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80', color:'#4b2d17'},
+      {name:'Slither.io', url:'https://slither.io/', description:'Grow your snake and climb the leaderboard.', image:'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80', color:'#17482f'},
+      {name:'Agar.io', url:'https://agar.io/', description:'Consume orbs and become the biggest cell.', image:'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80', color:'#193e64'},
+      {name:'Shell Shockers', url:'https://shellshock.io/', description:'Egg-citing multiplayer first-person action.', image:'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=80', color:'#50331a'},
+      {name:'Krunker', url:'https://krunker.io/', description:'Fast-paced browser-based FPS action.', image:'https://images.unsplash.com/photo-1547394765-185e1e68f34e?auto=format&fit=crop&w=900&q=80', color:'#42204c'},
+      {name:'Diep.io', url:'https://diep.io/', description:'Upgrade your tank and battle for the arena.', image:'https://images.unsplash.com/photo-1560253023-3ec5d502959f?auto=format&fit=crop&w=900&q=80', color:'#24435c'}
+    ];
     let apiKey = '';
     let selectedCategory = 'all';
     let activeRequest = 0;
+    let currentGame = null;
 
     function setStatus(message, kind = 'info') {
       elements.status.textContent = message;
@@ -151,21 +130,11 @@
     function friendlyApiError(data, fallback) {
       const error = data && data.error;
       const reasons = error && Array.isArray(error.errors) ? error.errors.map(item => item.reason || '') : [];
-      if (reasons.some(reason => /keyInvalid|API_KEY_INVALID/i.test(reason)) || (error && error.code === 400 && /key/i.test(error.message || ''))) {
-        return 'This API key is invalid. Check that you copied it correctly and try again.';
-      }
-      if (reasons.some(reason => /accessNotConfigured|serviceDisabled/i.test(reason))) {
-        return 'YouTube Data API v3 is not enabled for this Google Cloud project. Enable it and try again.';
-      }
-      if (reasons.some(reason => /quotaExceeded|dailyLimitExceeded/i.test(reason))) {
-        return 'The YouTube API quota for this project has been exceeded. Try again after the quota resets.';
-      }
-      if (reasons.some(reason => /ipRefererBlocked|refererBlocked|API_KEY_HTTP_REFERRER_BLOCKED/i.test(reason))) {
-        return 'This API key is blocked for this website. Check its website/referrer restrictions in Google Cloud Console.';
-      }
-      if (reasons.some(reason => /insufficientPermissions/i.test(reason))) {
-        return 'This API key does not have permission to use YouTube Data API v3.';
-      }
+      if (reasons.some(reason => /keyInvalid|API_KEY_INVALID/i.test(reason)) || (error && error.code === 400 && /key/i.test(error.message || ''))) return 'This API key is invalid. Check that you copied it correctly and try again.';
+      if (reasons.some(reason => /accessNotConfigured|serviceDisabled/i.test(reason))) return 'YouTube Data API v3 is not enabled for this Google Cloud project. Enable it and try again.';
+      if (reasons.some(reason => /quotaExceeded|dailyLimitExceeded/i.test(reason))) return 'The YouTube API quota for this project has been exceeded. Try again after the quota resets.';
+      if (reasons.some(reason => /ipRefererBlocked|refererBlocked|API_KEY_HTTP_REFERRER_BLOCKED/i.test(reason))) return 'This API key is blocked for this website. Check its website/referrer restrictions in Google Cloud Console.';
+      if (reasons.some(reason => /insufficientPermissions/i.test(reason))) return 'This API key does not have permission to use YouTube Data API v3.';
       return (error && error.message) || fallback;
     }
 
@@ -175,211 +144,158 @@
         if (value !== undefined && value !== null && value !== '') url.searchParams.set(name, String(value));
       });
       let response;
-      try {
-        response = await fetch(url.toString());
-      } catch (error) {
-        throw new Error('Could not reach YouTube. Check your internet connection and try again.');
-      }
+      try { response = await fetch(url.toString()); }
+      catch (error) { throw new Error('Could not reach YouTube. Check your internet connection and try again.'); }
       let data;
-      try {
-        data = await response.json();
-      } catch (error) {
-        throw new Error('YouTube returned an unreadable response. Please try again.');
-      }
+      try { data = await response.json(); }
+      catch (error) { throw new Error('YouTube returned an unreadable response. Please try again.'); }
       if (!response.ok) throw new Error(friendlyApiError(data, `YouTube request failed (${response.status}).`));
       return data;
     }
 
     elements.useKey.addEventListener('click', async () => {
       const candidate = elements.keyInput.value.trim();
-      if (!candidate) {
-        apiKey = '';
-        setStatus('Paste your YouTube Data API key before selecting Use Key.', 'error');
-        elements.keyInput.focus();
-        return;
-      }
+      if (!candidate) { apiKey = ''; setStatus('Paste your YouTube Data API key before selecting Use Key.', 'error'); elements.keyInput.focus(); return; }
       elements.useKey.disabled = true;
       elements.useKey.textContent = 'Checking…';
       setStatus('Checking your API key…', 'info');
       try {
-        // A one-item videos.list request validates the key without spending search quota.
-        await requestYouTube('videos', {part: 'id', chart: 'mostPopular', regionCode: 'US', maxResults: 1}, candidate);
+        await requestYouTube('videos', {part:'id', chart:'mostPopular', regionCode:'US', maxResults:1}, candidate);
         apiKey = candidate;
         setStatus('API key is ready for this page session.', 'success');
       } catch (error) {
         apiKey = '';
         setStatus(error.message || 'Could not validate this API key.', 'error');
-      } finally {
-        elements.useKey.disabled = false;
-        elements.useKey.textContent = 'Use Key';
-      }
+      } finally { elements.useKey.disabled = false; elements.useKey.textContent = 'Use Key'; }
     });
 
     elements.clearKey.addEventListener('click', () => {
-      apiKey = '';
-      elements.keyInput.value = '';
-      setStatus('API key cleared from this page session.', 'info');
-      elements.keyInput.focus();
+      apiKey = ''; elements.keyInput.value = ''; setStatus('API key cleared from this page session.', 'info'); elements.keyInput.focus();
     });
 
     function categoryParams() {
-      if (selectedCategory === 'gaming') return {videoCategoryId: '20'};
-      if (selectedCategory === 'music') return {videoCategoryId: '10'};
-      if (selectedCategory === 'live') return {eventType: 'live'};
+      if (selectedCategory === 'gaming') return {videoCategoryId:'20'};
+      if (selectedCategory === 'music') return {videoCategoryId:'10'};
+      if (selectedCategory === 'live') return {eventType:'live'};
       return {};
     }
 
     function showEmpty(message) {
-      const box = document.createElement('div');
-      box.className = 'empty';
-      box.textContent = message;
-      elements.results.replaceChildren(box);
+      const box = document.createElement('div'); box.className = 'empty'; box.textContent = message; elements.results.replaceChildren(box);
     }
 
     function addVideoCard(item) {
       const videoId = item.id && (typeof item.id === 'string' ? item.id : item.id.videoId);
       const snippet = item.snippet;
       if (!videoId || !snippet) return;
-      const card = document.createElement('article');
-      card.className = 'video-card';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `Play ${snippet.title || 'video'}`);
-
-      const thumbnailWrap = document.createElement('div');
-      thumbnailWrap.className = 'thumbnail';
-      const image = document.createElement('img');
-      const thumbnails = snippet.thumbnails || {};
-      image.src = (thumbnails.high || thumbnails.medium || thumbnails.default || {}).url || '';
-      image.alt = '';
-      image.loading = 'lazy';
-      image.referrerPolicy = 'no-referrer';
-      image.addEventListener('error', () => { image.hidden = true; }, {once: true});
-      thumbnailWrap.append(image);
-
-      const info = document.createElement('div');
-      info.className = 'video-info';
-      const avatar = document.createElement('div');
-      avatar.className = 'channel-avatar';
-      avatar.setAttribute('aria-hidden', 'true');
-      avatar.textContent = (snippet.channelTitle || '?').trim().charAt(0).toUpperCase() || '?';
-      const text = document.createElement('div');
-      text.style.minWidth = '0';
-      const title = document.createElement('h2');
-      title.className = 'video-title';
-      title.textContent = snippet.title || 'Untitled video';
-      const channel = document.createElement('p');
-      channel.className = 'channel-name';
-      channel.textContent = snippet.channelTitle || 'Unknown channel';
-      text.append(title, channel);
-      info.append(avatar, text);
-      card.append(thumbnailWrap, info);
-      const open = () => openPlayer(videoId, snippet.title || 'Untitled video', snippet.channelTitle || 'Unknown channel');
-      card.addEventListener('click', open);
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          open();
-        }
-      });
+      const card = document.createElement('article'); card.className = 'video-card'; card.tabIndex = 0; card.setAttribute('role','button'); card.setAttribute('aria-label',`Play ${snippet.title || 'video'}`);
+      const thumbnailWrap = document.createElement('div'); thumbnailWrap.className = 'thumbnail';
+      const image = document.createElement('img'); const thumbnails = snippet.thumbnails || {};
+      image.src = (thumbnails.high || thumbnails.medium || thumbnails.default || {}).url || ''; image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error', () => { image.hidden = true; }, {once:true}); thumbnailWrap.append(image);
+      const info = document.createElement('div'); info.className = 'video-info';
+      const avatar = document.createElement('div'); avatar.className = 'channel-avatar'; avatar.setAttribute('aria-hidden','true'); avatar.textContent = (snippet.channelTitle || '?').trim().charAt(0).toUpperCase() || '?';
+      const text = document.createElement('div'); text.style.minWidth = '0';
+      const title = document.createElement('h2'); title.className = 'video-title'; title.textContent = snippet.title || 'Untitled video';
+      const channel = document.createElement('p'); channel.className = 'channel-name'; channel.textContent = snippet.channelTitle || 'Unknown channel';
+      text.append(title,channel); info.append(avatar,text); card.append(thumbnailWrap,info);
+      const open = () => openVideoPlayer(videoId, snippet.title || 'Untitled video', snippet.channelTitle || 'Unknown channel');
+      card.addEventListener('click',open); card.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
       elements.results.append(card);
     }
 
     async function searchVideos(searchTerm = elements.query.value.trim()) {
-      if (!apiKey) {
-        setStatus('Add and validate your YouTube API key before searching.', 'error');
-        elements.keyInput.focus();
-        return;
-      }
-      if (!searchTerm) {
-        setStatus('Enter a search term or choose a category.', 'error');
-        elements.query.focus();
-        return;
-      }
+      if (!apiKey) { setStatus('Add and validate your YouTube API key before searching.', 'error'); elements.keyInput.focus(); return; }
+      if (!searchTerm) { setStatus('Enter a search term or choose a category.', 'error'); elements.query.focus(); return; }
       const requestNumber = ++activeRequest;
-      elements.player.classList.remove('show');
-      elements.screen.replaceChildren();
-      elements.resultsSection.classList.remove('hidden');
-      elements.heading.textContent = 'Searching…';
-      showEmpty('Loading videos…');
-      setStatus('', 'info');
-      const params = {
-        part: 'snippet',
-        type: 'video',
-        maxResults: 24,
-        q: selectedCategory === 'science' && !/science/i.test(searchTerm) ? `${searchTerm} science` : searchTerm,
-        ...categoryParams()
-      };
+      elements.player.classList.remove('show'); elements.screen.replaceChildren(); elements.resultsSection.classList.remove('hidden');
+      elements.heading.textContent = 'Searching…'; showEmpty('Loading videos…'); setStatus('','info');
+      const params = {part:'snippet',type:'video',maxResults:24,q:selectedCategory === 'science' && !/science/i.test(searchTerm) ? `${searchTerm} science` : searchTerm,...categoryParams()};
       try {
-        const data = await requestYouTube('search', params);
+        const data = await requestYouTube('search',params);
         if (requestNumber !== activeRequest) return;
         const items = Array.isArray(data.items) ? data.items : [];
-        elements.results.replaceChildren();
-        elements.heading.textContent = items.length ? `Results for “${searchTerm}”` : 'No videos found';
-        if (!items.length) {
-          showEmpty('No videos matched that search. Try different words or another category.');
-          return;
-        }
+        elements.results.replaceChildren(); elements.heading.textContent = items.length ? `Results for “${searchTerm}”` : 'No videos found';
+        if (!items.length) { showEmpty('No videos matched that search. Try different words or another category.'); return; }
         items.forEach(addVideoCard);
         if (!elements.results.children.length) showEmpty('YouTube returned no playable video results. Try another search.');
       } catch (error) {
         if (requestNumber !== activeRequest) return;
-        elements.heading.textContent = 'Search failed';
-        showEmpty('Your search could not be completed. See the message above for details.');
-        setStatus(error.message || 'Search failed. Please try again.', 'error');
+        elements.heading.textContent = 'Search failed'; showEmpty('Your search could not be completed. See the message above for details.'); setStatus(error.message || 'Search failed. Please try again.','error');
       }
     }
 
-    function openPlayer(videoId, title, channel) {
-      elements.resultsSection.classList.add('hidden');
-      elements.player.classList.add('show');
-      elements.playingTitle.textContent = title;
-      elements.playingChannel.textContent = channel;
-      const frame = document.createElement('iframe');
-      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
-      frame.title = title;
-      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      elements.screen.replaceChildren(frame);
-      elements.back.focus();
-      window.scrollTo({top: 0, behavior: 'smooth'});
+    function openVideoPlayer(videoId,title,channel) {
+      elements.resultsSection.classList.add('hidden'); elements.player.classList.add('show'); elements.playingTitle.textContent = title; elements.playingChannel.textContent = channel;
+      const frame = document.createElement('iframe'); frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`; frame.title = title;
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      elements.screen.replaceChildren(frame); elements.back.focus(); window.scrollTo({top:0,behavior:'smooth'});
     }
 
-    elements.back.addEventListener('click', () => {
-      elements.screen.replaceChildren();
-      elements.player.classList.remove('show');
-      elements.resultsSection.classList.remove('hidden');
-      elements.query.focus();
-    });
+    elements.back.addEventListener('click',() => { elements.screen.replaceChildren(); elements.player.classList.remove('show'); elements.resultsSection.classList.remove('hidden'); elements.query.focus(); });
+    elements.form.addEventListener('submit',event => { event.preventDefault(); if (!elements.gamesView.classList.contains('show')) searchVideos(); });
+    document.querySelectorAll('.chip').forEach(button => button.addEventListener('click',() => {
+      selectedCategory = button.dataset.category;
+      document.querySelectorAll('.chip').forEach(chip => { const active = chip === button; chip.classList.toggle('active',active); chip.setAttribute('aria-pressed',String(active)); });
+      const currentQuery = elements.query.value.trim();
+      if (currentQuery) searchVideos(currentQuery);
+      else if (selectedCategory !== 'all') { const defaults = {gaming:'gaming',music:'music',live:'live',science:'science'}; elements.query.value = defaults[selectedCategory]; searchVideos(elements.query.value); }
+      else { elements.heading.textContent = 'Discover videos'; showEmpty('Enter a search term to find videos in the All category.'); setStatus('','info'); }
+    }));
 
-    elements.form.addEventListener('submit', event => {
-      event.preventDefault();
-      searchVideos();
-    });
-
-    document.querySelectorAll('.chip').forEach(button => {
-      button.addEventListener('click', () => {
-        selectedCategory = button.dataset.category;
-        document.querySelectorAll('.chip').forEach(chip => {
-          const isActive = chip === button;
-          chip.classList.toggle('active', isActive);
-          chip.setAttribute('aria-pressed', String(isActive));
-        });
-        const currentQuery = elements.query.value.trim();
-        if (currentQuery) {
-          searchVideos(currentQuery);
-        } else if (selectedCategory !== 'all') {
-          const defaults = {gaming: 'gaming', music: 'music', live: 'live', science: 'science'};
-          elements.query.value = defaults[selectedCategory];
-          searchVideos(elements.query.value);
-        } else {
-          elements.heading.textContent = 'Discover videos';
-          showEmpty('Enter a search term to find videos in the All category.');
-          setStatus('', 'info');
-        }
+    function renderGames(filter = '') {
+      const normalized = filter.trim().toLowerCase();
+      const filtered = games.filter(game => game.name.toLowerCase().includes(normalized) || game.description.toLowerCase().includes(normalized));
+      elements.gameGrid.replaceChildren();
+      if (!filtered.length) { const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No games match your search. Try a different name.'; elements.gameGrid.append(empty); return; }
+      filtered.forEach(game => {
+        const card = document.createElement('article'); card.className = 'game-card'; card.tabIndex = 0; card.setAttribute('role','button'); card.setAttribute('aria-label',`Play ${game.name}`);
+        const art = document.createElement('div'); art.className = 'game-art'; art.style.background = `linear-gradient(135deg,${game.color},#141414)`;
+        const image = document.createElement('img'); image.src = game.image; image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer'; image.addEventListener('error',() => { image.hidden = true; },{once:true});
+        const mark = document.createElement('div'); mark.className = 'game-mark'; mark.textContent = game.name; art.append(image,mark);
+        const info = document.createElement('div'); info.className = 'game-info'; const title = document.createElement('h2'); title.className = 'game-name'; title.textContent = game.name; const description = document.createElement('p'); description.className = 'game-subtitle'; description.textContent = game.description; info.append(title,description); card.append(art,info);
+        const launch = () => openGamePlayer(game); card.addEventListener('click',launch); card.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); launch(); } }); elements.gameGrid.append(card);
       });
+    }
+
+    function openGamePlayer(game) {
+      currentGame = game; elements.gameTitle.textContent = game.name; elements.openGame.href = game.url; elements.gameFrameWrap.replaceChildren();
+      const frame = document.createElement('iframe'); frame.src = game.url; frame.title = `${game.name} game`; frame.loading = 'eager'; frame.referrerPolicy = 'no-referrer';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock allow-presentation allow-popups');
+      frame.setAttribute('allow','fullscreen; autoplay; gamepad; accelerometer; gyroscope'); frame.setAttribute('allowfullscreen','');
+      elements.gameFrameWrap.append(frame); elements.videoView.classList.add('hidden'); elements.gamesView.classList.remove('show'); elements.gamePlayer.classList.add('show');
+      elements.backToGames = document.getElementById('backToGames'); elements.backToGames.focus(); window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function showGames() {
+      elements.videoView.classList.add('hidden'); elements.gamePlayer.classList.remove('show'); elements.gamesView.classList.add('show');
+      document.getElementById('homeTab').classList.remove('active'); document.getElementById('homeTab').removeAttribute('aria-current');
+      document.getElementById('gamesTab').classList.add('active'); document.getElementById('gamesTab').setAttribute('aria-current','page');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function showHome() {
+      elements.gameFrameWrap.replaceChildren(); elements.gamePlayer.classList.remove('show'); elements.gamesView.classList.remove('show'); elements.videoView.classList.remove('hidden');
+      document.getElementById('gamesTab').classList.remove('active'); document.getElementById('gamesTab').removeAttribute('aria-current');
+      document.getElementById('homeTab').classList.add('active'); document.getElementById('homeTab').setAttribute('aria-current','page');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    document.getElementById('homeTab').addEventListener('click',showHome);
+    document.getElementById('gamesTab').addEventListener('click',showGames);
+    elements.gameSearchForm.addEventListener('submit',event => { event.preventDefault(); renderGames(elements.gameQuery.value); });
+    elements.gameQuery.addEventListener('input',() => renderGames(elements.gameQuery.value));
+    document.getElementById('backToGames').addEventListener('click',() => {
+      elements.gameFrameWrap.replaceChildren(); elements.gamePlayer.classList.remove('show'); elements.gamesView.classList.add('show');
+      document.getElementById('gamesTab').focus(); window.scrollTo({top:0,behavior:'smooth'});
     });
+    elements.fullscreen.addEventListener('click',async () => {
+      const target = elements.gameFrameWrap;
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (target.requestFullscreen) await target.requestFullscreen();
+        else setStatus('Fullscreen is not supported by this browser.', 'error');
+      } catch (error) { setStatus('Fullscreen could not be started. Use your browser’s fullscreen controls instead.', 'error'); }
+    });
+    renderGames();
   </script>
 </body>
 </html>
